@@ -1,0 +1,200 @@
+Put your HTML text here<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bingo de Noël 🎄</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: linear-gradient(135deg, #b11226, #0a5c36);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+
+    .container {
+      max-width: 420px;
+      padding: 16px;
+      width: 100%;
+    }
+
+    h1 {
+      text-align: center;
+      margin-bottom: 8px;
+    }
+
+    .subtitle {
+      text-align: center;
+      font-size: 0.9rem;
+      opacity: 0.85;
+      margin-bottom: 16px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+    }
+
+    .cell {
+      background: #fff;
+      color: #333;
+      border-radius: 10px;
+      padding: 8px;
+      font-size: 0.72rem;
+      text-align: center;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 70px;
+      transition: all 0.2s ease;
+    }
+
+    .cell.active {
+      background: #ffd966;
+      text-decoration: line-through;
+      transform: scale(0.97);
+    }
+
+    .cell.free {
+      background: #2ecc71;
+      color: #fff;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+
+    .footer {
+      text-align: center;
+      margin-top: 16px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      margin-top: 10px;
+      background: #fff;
+      color: #b11226;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 20px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .bingo {
+      text-align: center;
+      font-size: 1.4rem;
+      margin-top: 12px;
+      display: none;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="container">
+    <h1>🎄 Bingo de Noël 🎄</h1>
+    <div class="subtitle">Coche quand tu l’entends…</div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="bingo" id="bingo">🎉 BINGO !!! 🎉</div>
+
+    <div class="footer">
+      <button onclick="resetBingo()">🔄 Rejouer</button>
+    </div>
+  </div>
+
+  <script>
+    const phrases = [
+      "C’était mieux avant",
+      "Théorie complotiste",
+      "C’est pour quand les enfants ?",
+      "Toujours célibataire ?",
+      "Y’a plus de saisons",
+      "Comparaison avec un membre de la famille",
+      "Le RN, on n’a jamais essayé",
+      "La justice est corrompue (Sarko / Marine innocent·e)",
+      "C’est à cause de l’immigration",
+      "Macron démission",
+      "Ils nous font chier ces vegans",
+      "On ne peut plus rien dire",
+      "Les médias mentent",
+      "Avant, on respectait les profs",
+      "Faut remettre le service militaire",
+      "Une bonne guerre, ça remettrait de l’ordre",
+      "Les jeunes veulent plus travailler",
+      "À mon époque…",
+      "Ça, c’est la faute de l’Europe",
+      "Blague lourde",
+      "Discussion sur médicaments / examens",
+      "Les écrans, ça rend débile",
+      "J’ai vu ça sur Facebook",
+      "ChatGPT, c’est dangereux",
+      "Les politiques c’est tous les mêmes"
+    ];
+
+    const grid = document.getElementById("grid");
+    const bingoMessage = document.getElementById("bingo");
+
+    function shuffle(array) {
+      return array.sort(() => Math.random() - 0.5);
+    }
+
+    function createGrid() {
+      grid.innerHTML = "";
+      bingoMessage.style.display = "none";
+
+      const shuffled = shuffle([...phrases]);
+
+      for (let i = 0; i < 25; i++) {
+        const cell = document.createElement("div");
+        cell.classList.add("cell");
+
+        if (i === 12) {
+          cell.textContent = "🎁 CASE GRATUITE 🎁";
+          cell.classList.add("free", "active");
+        } else {
+          cell.textContent = shuffled.pop();
+          cell.addEventListener("click", () => {
+            cell.classList.toggle("active");
+            checkBingo();
+          });
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+
+    function checkBingo() {
+      const cells = Array.from(document.querySelectorAll(".cell"));
+      const isActive = (i) => cells[i].classList.contains("active");
+
+      const lines = [
+        // lignes
+        [0,1,2,3,4], [5,6,7,8,9], [10,11,12,13,14],
+        [15,16,17,18,19], [20,21,22,23,24],
+        // colonnes
+        [0,5,10,15,20], [1,6,11,16,21], [2,7,12,17,22],
+        [3,8,13,18,23], [4,9,14,19,24],
+        // diagonales
+        [0,6,12,18,24], [4,8,12,16,20]
+      ];
+
+      if (lines.some(line => line.every(isActive))) {
+        bingoMessage.style.display = "block";
+      }
+    }
+
+    function resetBingo() {
+      createGrid();
+    }
+
+    createGrid();
+  </script>
+</body>
+</html>
